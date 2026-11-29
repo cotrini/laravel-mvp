@@ -265,9 +265,10 @@ class PropertyWebController extends Controller
         ));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
         abort_if($request->user()->isFilmmaker() || $request->user()->isAppraiser(), 403);
+        $wantsJson = $request->expectsJson() || $request->routeIs('api.*');
 
         // Validate and store the property
         $validatedData = $request->validate(array_merge([
@@ -303,17 +304,30 @@ class PropertyWebController extends Controller
         $validatedData = $this->replaceLocationIdsWithNames($validatedData);
 
         if ($blueprintFile instanceof UploadedFile && ! $this->pdfPageCountValidator->isWithinPageLimit($blueprintFile, self::MAX_BLUEPRINT_PAGES)) {
+            $message = 'El PDF debe ser legible y tener entre 1 y 10 páginas.';
+
+            if ($wantsJson) {
+                return response()->json(['message' => $message, 'errors' => ['blueprint' => [$message]]], 422);
+            }
+
             return back()
-                ->withErrors(['blueprint' => 'El PDF debe ser legible y tener entre 1 y 10 páginas.'])
+                ->withErrors(['blueprint' => $message])
                 ->withInput();
         }
 
         $property = new Property($validatedData);
-        $property->user_id = auth()->id();
+        $property->user_id = $request->user()->id;
         $property->save();
         $this->handlePropertyImages($request, $property);
         if ($blueprintFile instanceof UploadedFile) {
             $this->persistBlueprintFile($property, $blueprintFile);
+        }
+
+        if ($wantsJson) {
+            return response()->json([
+                'message' => 'El inmueble se publicó correctamente.',
+                'data' => ['id' => $property->id],
+            ], 201);
         }
 
         return redirect()->route('properties.show', $property->id);

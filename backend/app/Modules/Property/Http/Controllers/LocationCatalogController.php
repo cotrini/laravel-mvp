@@ -40,6 +40,11 @@ class LocationCatalogController extends Controller
         ));
     }
 
+    public function departments(): JsonResponse
+    {
+        return response()->json(Department::query()->orderBy('name')->get(['id', 'name']));
+    }
+
     public function cities(Department $department): JsonResponse
     {
         return response()->json($department->cities()->orderBy('name')->get(['id', 'name']));

@@ -22,7 +22,7 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
 }
 
 export const authService = {
-  // Web: popup de Google (igual que login.blade.php). Nativo: credencial del id_token de expo-auth-session.
+  // Web: popup de Google. Nativo: credencial creada a partir del ID token de Google.
   async signInWithGoogle(googleIdToken?: string): Promise<void> {
     // Una sola sesión activa: Google reemplaza a la cuenta de base de datos.
     await sessionStorage.clearToken();

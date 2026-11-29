@@ -16,6 +16,7 @@ export default function CreatePropertyLayout() {
         headerTitleStyle: { fontWeight: '700', color: theme.colors.ink },
       }}
     >
+      <Stack.Screen name="index" options={{ title: 'Publicar inmueble' }} />
       <Stack.Screen name="360-guided/index" options={{ title: 'Captura 360 Guiada' }} />
       <Stack.Screen name="commercial-video/format-select" options={{ title: 'Formato de Video' }} />
       <Stack.Screen name="commercial-video/storyboard" options={{ title: 'Guía de video' }} />

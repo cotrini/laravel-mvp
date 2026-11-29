@@ -3,29 +3,17 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
-  Platform,
-  Alert,
   Pressable,
   TextInput,
   TextInputProps,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
-import * as Google from 'expo-auth-session/providers/google';
 import { useAuth } from '@/hooks/useAuth';
+import { useGoogleSignIn } from '@/hooks/useGoogleSignIn';
 import { theme } from '@/constants/themes';
 import { BrandLogo } from '@/components/common/BrandLogo';
-
-WebBrowser.maybeCompleteAuthSession();
-
-// Client IDs de Google (Firebase > Authentication > Google). Ver START_APP.md.
-const googleConfig = {
-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  androidClientId: process.env.EXPO_PUBLIC_ANDROID_CLIENT_ID,
-  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-};
 
 type Mode = 'login' | 'register';
 
@@ -61,7 +49,7 @@ export default function LoginScreen() {
     needsPhoneCompletion,
     pendingEmailVerification,
   } = useAuth();
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest(googleConfig);
+  const google = useGoogleSignIn(loginWithGoogle);
 
   const [mode, setMode] = useState<Mode>('login');
   const [name, setName] = useState('');
@@ -78,14 +66,9 @@ export default function LoginScreen() {
     }
   }, [isAuthenticated]);
 
-  // Nativo: el id_token de Google se convierte en credencial de Firebase dentro del store.
-  useEffect(() => {
-    if (response?.type !== 'success') return;
-    loginWithGoogle(response.params.id_token).catch(() => undefined);
-  }, [response]);
-
   const switchMode = (next: Mode) => {
     clearError();
+    google.clearError();
     setFormError(null);
     setNotice(null);
     setMode(next);
@@ -111,6 +94,7 @@ export default function LoginScreen() {
     if (validationError) return;
 
     clearError();
+    google.clearError();
     setNotice(null);
     try {
       if (mode === 'register') {
@@ -123,23 +107,6 @@ export default function LoginScreen() {
         });
       } else {
         await loginWithEmail(email, password);
-      }
-    } catch {
-      // El error queda en el store y se muestra abajo.
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    clearError();
-    try {
-      if (Platform.OS === 'web') {
-        await loginWithGoogle();
-      } else {
-        if (!request) {
-          Alert.alert('Configuración', 'Faltan los EXPO_PUBLIC_GOOGLE_*_CLIENT_ID en .env.local');
-          return;
-        }
-        await promptAsync();
       }
     } catch {
       // El error queda en el store y se muestra abajo.
@@ -166,7 +133,8 @@ export default function LoginScreen() {
     setConfirmPassword('');
   };
 
-  const shownError = formError ?? error;
+  const shownError = formError ?? google.error ?? error;
+  const signingIn = isLoading || google.isLoading;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -262,11 +230,11 @@ export default function LoginScreen() {
 
               <Pressable
                 onPress={handleEmailSubmit}
-                disabled={isLoading}
+                disabled={signingIn}
                 style={({ pressed }) => [styles.primaryButton, pressed && styles.primaryButtonPressed]}
               >
                 <Text style={styles.primaryButtonText}>
-                  {isLoading ? 'Conectando…' : mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
+                  {signingIn ? 'Conectando…' : mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
                 </Text>
               </Pressable>
 
@@ -277,12 +245,16 @@ export default function LoginScreen() {
               </View>
 
               <Pressable
-                onPress={handleGoogleSignIn}
-                disabled={isLoading}
+                onPress={() => {
+                  clearError();
+                  setFormError(null);
+                  void google.signIn();
+                }}
+                disabled={signingIn}
                 style={({ pressed }) => [styles.googleButton, pressed && styles.googleButtonHover]}
               >
                 <Text style={styles.googleButtonText}>
-                  {isLoading ? 'Conectando…' : 'Continuar con Google'}
+                  {signingIn ? 'Conectando…' : 'Continuar con Google'}
                 </Text>
               </Pressable>
             </View>

@@ -4,7 +4,6 @@ import {
   Image,
   Linking,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,6 +11,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { propertyService } from '@/services/property.service';
@@ -143,9 +143,7 @@ export default function HomeScreen() {
               <Pressable
                 style={styles.publishPill}
                 onPress={() =>
-                  isAuthenticated
-                    ? openWhatsApp(WHATSAPP_MESSAGES.publish)
-                    : router.push('/(auth)/login')
+                  router.push(isAuthenticated ? '/(app)/create-property' : '/(auth)/login')
                 }
                 accessibilityRole="link"
               >

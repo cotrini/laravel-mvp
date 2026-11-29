@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\AuthenticateFirebaseToken;
+use App\Modules\Property\Models\City;
+use App\Modules\Property\Models\Department;
 use App\Modules\Property\Models\Property;
 use App\Modules\Tours360\Models\Tour;
 use App\Modules\User\Models\User;
@@ -99,6 +101,51 @@ class MobileApiTest extends TestCase
             'image_url' => 'https://media.example.test/sala.jpg',
         ]);
         $this->assertSame($tour->id, $property->refresh()->tour_id);
+    }
+
+    public function test_mobile_client_can_publish_a_property_like_the_web_form(): void
+    {
+        Storage::fake('r2');
+
+        $owner = User::factory()->create();
+        $department = Department::query()->firstOrCreate(['name' => 'Caldas']);
+        $city = City::query()->firstOrCreate(['department_id' => $department->id, 'name' => 'Manizales']);
+
+        $response = $this->withoutMiddleware(AuthenticateFirebaseToken::class)
+            ->actingAs($owner)
+            ->postJson('/api/v1/properties', [
+                'title' => 'Apartamento móvil',
+                'description' => 'Publicado desde la app.',
+                'price' => 350000000,
+                'property_type' => 'apartamento',
+                'listing_type' => 'venta',
+                'department_id' => $department->id,
+                'city_id' => $city->id,
+                'neighborhood' => 'Chipre',
+                'latitude' => 5.07,
+                'longitude' => -75.52,
+                'is_furnished' => false,
+                'has_elevator' => true,
+            ]);
+
+        $response->assertCreated()->assertJsonStructure(['data' => ['id']]);
+        $this->assertDatabaseHas('properties', [
+            'id' => $response->json('data.id'),
+            'user_id' => $owner->id,
+            'city' => 'Manizales',
+            'department' => 'Caldas',
+        ]);
+    }
+
+    public function test_publishing_a_property_from_mobile_validates_required_fields(): void
+    {
+        $owner = User::factory()->create();
+
+        $this->withoutMiddleware(AuthenticateFirebaseToken::class)
+            ->actingAs($owner)
+            ->postJson('/api/v1/properties', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['title', 'price', 'latitude']);
     }
 
     public function test_mobile_client_can_upload_a_valid_property_video(): void

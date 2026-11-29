@@ -2,6 +2,7 @@
   "expo": {
     "name": "Colombia Sin Comisión",
     "slug": "colombiasincomision",
+    "scheme": "com.colombiasincomision.app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -11,7 +12,9 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTabletMode": true,
       "permissions": [
@@ -54,7 +57,8 @@
         {
           "motionPermission": "Se necesita el sensor de movimiento para la guía 360"
         }
-      ]
+      ],
+      "@react-native-google-signin/google-signin"
     ]
   }
 }
