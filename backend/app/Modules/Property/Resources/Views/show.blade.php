@@ -1263,7 +1263,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path><path d="M14 3v5h5M8 13h8M8 17h8"></path>
                     </svg>
-                    <span class="property-media-tile-label">Planos PDF</span>
+                    <span class="property-media-tile-label">Pre-Valoración</span>
                 </button>
             </nav>
 
