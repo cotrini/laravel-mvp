@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.svg') }}">
     <title>@yield('title', 'Colombia Sin Comisión - Inmuebles sin intermediarios')</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
             color-scheme: light;
@@ -18,7 +18,9 @@
             text-rendering: optimizeLegibility;
         }
 
-        * {
+*,
+        *::before,
+        *::after {
             box-sizing: border-box;
         }
 
