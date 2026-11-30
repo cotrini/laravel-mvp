@@ -23,6 +23,7 @@
 /storage/pail
 /storage/app/firebase-credentials.json
 /vendor
+/movilapp
 _ide_helper.php
 Homestead.json
 Homestead.yaml
